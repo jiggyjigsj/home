@@ -71,7 +71,6 @@ export default function ResumePage() {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       window.removeEventListener("scroll", onScroll);
-      document.title = "Jigar Patel · Platform engineering at agent speed";
     };
   }, []);
 

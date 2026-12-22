@@ -10,8 +10,12 @@
     "resume:pdf": "node scripts/build-resume-pdf.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/mona-sans": "^5.3.1",
+    "n8ao": "^2.1.2",
+    "postprocessing": "^6.39.6",
     "react": "^19.3.0",
-    "react-dom": "^19.3.0"
+    "react-dom": "^19.3.0",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^6.1.1",

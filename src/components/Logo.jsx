@@ -2,7 +2,7 @@ import { Link } from "../router";
 
 export default function Logo() {
   return (
-    <Link href="/#top" className="logo" aria-label="Jigar Patel, home">
+    <Link href="/" className="logo" aria-label="Jigar Patel, home">
       <svg viewBox="0 0 64 64" width="32" height="32" aria-hidden="true">
         <defs>
           <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
