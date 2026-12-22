@@ -21,6 +21,7 @@ npm run resume:pdf   # regenerate public/resume.pdf from /resume/print (needs Ch
 - `main.js`: scroll timeline, camera path, copy, text version
 - `model.js`, `paint.js`, `layout.js`: the pager and its circuit board
 - `sims.js`: the interactive demos (simplified models, labelled as such on the page)
+- `tour.js`: the "Walk me through it" tour, which scrolls the page and runs each demo until the visitor takes over
 - `palette.js`, `stage.js`: sky colours, lighting, post-processing
 - `public/stills/`: captures of each stop for the text version. Retake them if the board changes.
 

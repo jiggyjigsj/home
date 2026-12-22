@@ -61,6 +61,11 @@ h1,h2{font-weight:800;line-height:1.0;letter-spacing:-.022em;font-size:clamp(2re
 #rail button[aria-current]::before{width:1.35rem;opacity:1}
 #rail span{position:absolute;right:2.1rem;top:50%;transform:translateY(-50%);background:var(--ink);color:var(--bg);font-size:.84rem;font-weight:600;padding:.2rem .65rem;border-radius:99px;opacity:0;pointer-events:none;transition:opacity .2s}
 #rail button:hover span,#rail button:focus-visible span{opacity:1}
+#tour{position:fixed;z-index:15;right:var(--gut);bottom:1.2rem;overflow:hidden;border:0;border-radius:99px;padding:.6rem 1.3rem .6rem 2.5rem;background:var(--ink);color:var(--bg);font-weight:650;font-size:.94rem;cursor:pointer}
+#tour i{position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--bg);opacity:.75;transform-origin:left;transform:scaleX(0)}
+#tour::before{content:"";position:absolute;left:1.15rem;top:50%;width:.8rem;height:.8rem;margin-top:-.4rem;background:currentColor;clip-path:polygon(8% 0,100% 50%,8% 100%)}
+#tour.on::before{clip-path:none;background:linear-gradient(90deg,currentColor 34%,transparent 34% 66%,currentColor 66%)}
+body.reading #tour{display:none}
 #cue{position:fixed;z-index:5;bottom:1.5rem;left:var(--gut);font-weight:600;font-size:.94rem;pointer-events:none}
 
 /* text version */
@@ -89,6 +94,7 @@ body.reading #film,body.reading #gl{display:none}body.reading .top{position:abso
   #scrim{background:linear-gradient(to top,var(--bg) calc(var(--ch,50vh) - 5rem),color-mix(in srgb,var(--bg) 86%,transparent) calc(var(--ch,50vh) - .5rem),transparent calc(var(--ch,50vh) + 5rem))}
   #rail{right:0}#rail button{height:1.5rem;width:1.4rem}#rail button::before{width:.5rem;right:.25rem}#rail button[aria-current]::before{width:.85rem}
   #cue{display:none}
+  #tour{bottom:auto;right:auto;left:50%;transform:translateX(-50%);top:4.1rem;font-size:.86rem;padding:.45rem 1rem .45rem 2.1rem}#tour::before{left:.9rem}
   #read article{grid-template-columns:1fr}#read article:nth-of-type(even) img{order:0}
 }
 @media (max-width:480px){.top{gap:.6rem;padding-inline:1rem}.top .name{white-space:nowrap}.top nav{gap:.7rem}.theme span{padding:.3rem .42rem}.top nav #mode{font-size:0}.top nav #mode::after{content:"Text";font-size:.86rem}body.reading .top nav #mode::after{content:"Film"}}

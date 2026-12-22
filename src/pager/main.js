@@ -7,6 +7,7 @@ import { makeSims, el, damp, clamp, smooth } from './sims.js';
 import { centre, COLS } from './lcd.js';
 import { FONT, label } from './paint.js';
 import { setSky } from './palette.js';
+import { makeTour } from './tour.js';
 
 const $ = s => document.querySelector(s), root = document.documentElement, N = scenes.length;
 const params = new URLSearchParams(location.search), reduce = matchMedia('(prefers-reduced-motion: reduce)'), dark = matchMedia('(prefers-color-scheme: dark)');
@@ -34,7 +35,7 @@ applyTheme();
 let reading = false;
 const pageSky = () => root.style.setProperty('--bg', '#' + setSky(4, root.dataset.lit === 'night' ? 1 : 0).getHexString());
 const setReading = (v, focus) => { reading = v; document.body.classList.toggle('reading', v); $('#read').hidden = !v; $('#mode').textContent = v ? 'Film version' : 'Text version'; if (v) { pageSky(); scrollTo(0, 0); if (focus) $('#read').focus({ preventScroll: true }); } else { if (!film) startFilm(); layout(); } };
-$('#mode').onclick = () => { const go = !reading; setReading(go, true); history.replaceState(null, '', go ? '#read' : location.pathname + location.search); };
+$('#mode').onclick = () => { const go = !reading; film?.tour?.pause(); setReading(go, true); history.replaceState(null, '', go ? '#read' : location.pathname + location.search); };
 $('#skip').onclick = e => { e.preventDefault(); setReading(true, true); };
 $('.name').onclick = e => { e.preventDefault(); if (reading) scrollTo({ top: 0 }); else goTo(0); };
 
@@ -111,7 +112,7 @@ async function startFilm() {
     const s = scenes[i], h = el(i ? 'h2' : 'h1', {}, ...s.h.map((l, j) => el('span', {}, l + (j < s.h.length - 1 ? ' ' : ''))));
     const x = el('section', { class: 'scene', id: 's-' + s.id, 'data-side': s.side, 'aria-label': s.nav }, h, el('p', { class: 'p' }, s.p));
     if (s.where) x.append(el('p', { class: 'where' }, s.where));
-    if (i === 0) x.append(el('div', { class: 'row' }, el('button', { class: 'btn primary', type: 'button', onclick: () => read() }, 'Read my messages'), el('button', { class: 'btn', type: 'button', onclick: () => buzz() }, 'Page me')));
+    if (i === 0) x.append(el('div', { class: 'row' }, el('button', { class: 'btn primary', type: 'button', 'data-tour': '', title: 'About two and a half minutes. Scroll any time to take over.', onclick: () => tour.start() }, 'Walk me through it'), el('button', { class: 'btn', type: 'button', onclick: () => read() }, 'Read my messages'), el('button', { class: 'btn', type: 'button', onclick: () => buzz() }, 'Page me')));
     if (i === 1) x.append(el('div', { class: 'pick' }, ...Object.entries(PARTS).map(([k, p]) => picks[k] = el('button', { class: 'btn', type: 'button', onclick: () => pickPart(k) }, p.name))), partBox);
     if (film.sims?.[s.id]) x.append(el('p', { class: 'try' }, s.try), el('div', { class: 'ctl' }, ...film.sims[s.id].ui(), el('p', { class: 'note' }, 'A simplified model, not production data.')));
     if (i === 9) x.append(el('div', { class: 'pick' }, ...Object.entries(HOBBIES).map(([k, p]) => hpicks[k] = el('button', { class: 'btn', type: 'button', onclick: () => pickHobby(k) }, p.name))), hobbyBox);
@@ -193,13 +194,30 @@ async function startFilm() {
     const cur = Math.round(T); rail.forEach((b, i) => i === cur ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'));
   };
 
+  /* --- the tour --- */
+  const slide = v => () => { const r = $('#weight'); r.value = v; r.dispatchEvent(new Event('input')); };
+  const approve = i => () => sims.agents.act(i);
+  const tour = makeTour({ scenes, sections: secs.map(q => q.x), position: () => scrollY / segLen, moveTo: p => scrollTo({ top: p * segLen, behavior: 'instant' }), plans: {
+    pager: { stay: 1.6, acts: [[.1, () => { press.read = 1; read(); }]] },
+    parts: { stay: 11, acts: Object.keys(PARTS).map((k, i) => [i * 2.2, () => pickPart(k)]) },
+    fleet: { stay: 9, acts: [[2, '50'], [2.4, 'Patch the fleet']] },
+    delivery: { stay: 11, acts: [[2.5, 'Ship it']] },
+    previews: { stay: 9, acts: [[1.5, 'Open a pull request'], [3.2, 'Open a pull request'], [6.6, 'Merge the oldest']] },
+    scaling: { stay: 10, acts: [[2.2, 'Send 60 jobs']] },
+    database: { stay: 13, acts: [[2, 'Rehearse on a clone'], [7.6, 'Upgrade live']] },
+    cutover: { stay: 14.5, acts: [...[10, 25, 50, 75, 100].map((v, i) => [2 + i * 1.1, slide(v)]), [11.8, 'Retire the old edge']] },
+    agents: { stay: 9, acts: [[2.4, approve(0)], [4, approve(1)], [5.6, approve(3)]] },
+    offhours: { stay: 13, acts: Object.keys(HOBBIES).map((k, i) => [i * 4.3, () => pickHobby(k)]) },
+  } });
+  film.tour = tour;
+
   /* --- loop --- */
   let last = performance.now(), clock = 0, slow = 0, night = -1, hoverT = 0; const lk = { x: 0, y: 0 }, glow = {};
   T = goalT = readT();
   const frame = now => {
     requestAnimationFrame(frame); if (reading || document.hidden) { last = now; return; }
     const raw = (now - last) / 1000, dt = Math.min(.05, raw); last = now; clock += dt; film.dirty = Math.max(0, film.dirty - 1);
-    goalT = readT(); const pT = T; T = film.lock ?? damp(T, goalT, 9, dt); if (Math.abs(T - goalT) < .0004) T = film.lock ?? goalT; if (T !== pT) film.dirty = 3;
+    tour.update(Math.min(raw, .1)); goalT = readT(); const pT = T; T = film.lock ?? damp(T, goalT, 9, dt); if (Math.abs(T - goalT) < .0004) T = film.lock ?? goalT; if (T !== pT) film.dirty = 3;
     if (night < 0) { night = nightGoal; stage.setNight(night); } else if (night !== nightGoal) { night = Math.abs(night - nightGoal) < .01 ? nightGoal : damp(night, nightGoal, 6, dt); stage.setNight(night); film.dirty = 3; }
     P.mats.lcd.emissiveIntensity = damp(P.mats.lcd.emissiveIntensity, nightGoal ? .95 : .16, 6, dt); P.mats.case.emissiveIntensity = damp(P.mats.case.emissiveIntensity, nightGoal ? .5 : .62, 6, dt); P.mats.lcd.emissive.set(nightGoal ? '#8cffd2' : '#ffffff'); P.mats.lcd.color.set(nightGoal ? '#7fcfb4' : '#ffffff');
     lk.x = damp(lk.x, look.x, 4, dt); lk.y = damp(lk.y, look.y, 4, dt); if (Math.abs(lk.x - look.x) + Math.abs(lk.y - look.y) > .002) film.dirty = 3;
