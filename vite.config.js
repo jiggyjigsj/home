@@ -20,7 +20,21 @@ function llmsTxt() {
   };
 }
 
+// Serves the résumé document at /resume and /resume/print in dev and preview, as nginx does in production.
+function resumeRoute() {
+  const rewrite = (req, _res, next) => {
+    req.url = req.url.replace(/^\/resume(?:\/print)?\/?(?=\?|$)/, "/resume.html");
+    next();
+  };
+  return {
+    name: "resume-route",
+    configureServer: (server) => void server.middlewares.use(rewrite),
+    configurePreviewServer: (server) => void server.middlewares.use(rewrite),
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), llmsTxt()],
+  plugins: [react(), llmsTxt(), resumeRoute()],
+  build: { rolldownOptions: { input: ["index.html", "resume.html"] }, chunkSizeWarningLimit: 1100 },
   server: { port: 3000 },
 });

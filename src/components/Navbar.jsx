@@ -15,37 +15,9 @@ function ThemeToggle() {
   );
 }
 
-function useActive(path) {
-  const [active, setActive] = useState("");
-  useEffect(() => {
-    if (path !== "/") {
-      setActive(path);
-      return;
-    }
-    // Sections without a nav item (hero, impact, projects) clear the highlight.
-    const ids = [...nav.map((n) => n.href.split("#")[1]).filter(Boolean), "top", "impact", "projects"];
-    const linked = new Set(nav.map((n) => n.href));
-    const io = new IntersectionObserver(
-      (entries) =>
-        entries.forEach((e) => {
-          if (!e.isIntersecting) return;
-          const href = `/#${e.target.id}`;
-          setActive(linked.has(href) ? href : "");
-        }),
-      { rootMargin: "-45% 0px -50% 0px" }
-    );
-    ids.forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) io.observe(el);
-    });
-    return () => io.disconnect();
-  }, [path]);
-  return active;
-}
-
 export default function Navbar({ onOpenPalette }) {
   const path = usePath();
-  const active = useActive(path);
+  const active = path;
   const [open, setOpen] = useState(false);
   const progressRef = useRef(null);
   const drawerRef = useRef(null);

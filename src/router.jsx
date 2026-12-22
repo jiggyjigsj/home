@@ -1,36 +1,21 @@
-import { useEffect, useState } from "react";
-
-// Tiny pushState router: "/" and "/resume" are the only pages.
-const listeners = new Set();
-
+// The homepage is a separate document, so leaving /resume is a full page load.
 export function navigate(href) {
   const url = new URL(href, window.location.origin);
   const samePage = url.pathname === window.location.pathname;
   if (!samePage) {
-    window.history.pushState({}, "", url.pathname + url.hash);
-    listeners.forEach((fn) => fn(url.pathname));
-  } else if (url.hash) {
-    window.history.replaceState({}, "", url.hash);
+    window.location.assign(url);
+    return;
   }
+  if (url.hash) window.history.replaceState({}, "", url.hash);
   requestAnimationFrame(() => {
     const target = url.hash && document.querySelector(url.hash);
-    if (target) target.scrollIntoView({ behavior: samePage ? "smooth" : "auto" });
-    else if (!samePage) window.scrollTo(0, 0);
+    if (target) target.scrollIntoView({ behavior: "smooth" });
+    else window.scrollTo({ top: 0, behavior: "smooth" });
   });
 }
 
 export function usePath() {
-  const [path, setPath] = useState(window.location.pathname);
-  useEffect(() => {
-    const onPop = () => setPath(window.location.pathname);
-    listeners.add(setPath);
-    window.addEventListener("popstate", onPop);
-    return () => {
-      listeners.delete(setPath);
-      window.removeEventListener("popstate", onPop);
-    };
-  }, []);
-  return path.replace(/\/+$/, "") || "/";
+  return window.location.pathname.replace(/\/+$/, "") || "/";
 }
 
 export function Link({ href, onClick, ...rest }) {

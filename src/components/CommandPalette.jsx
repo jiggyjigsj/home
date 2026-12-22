@@ -16,7 +16,7 @@ function buildActions(close, toast) {
   };
   return [
     ...nav.map((n) => ({ group: "Go to", label: n.label, icon: "arrow", run: go(n.href) })),
-    { group: "Go to", label: "Top of page", icon: "arrow", run: go("/#top") },
+    { group: "Go to", label: "Top of page", icon: "arrow", run: go("/resume") },
     {
       group: "Actions",
       label: "Copy email address",
@@ -51,17 +51,6 @@ function buildActions(close, toast) {
       run: () => {
         close();
         shuffleBackground();
-      },
-    },
-    {
-      group: "Actions",
-      label: "Focus the terminal",
-      hint: "try typing help",
-      icon: "terminal",
-      run: () => {
-        close();
-        navigate("/#top");
-        setTimeout(() => document.querySelector(".term-input")?.focus({ preventScroll: true }), 400);
       },
     },
     ...askAI.map((a) => ({ group: "Ask AI about me", label: `Ask ${a.label}`, icon: "spark", run: open(a.url) })),
